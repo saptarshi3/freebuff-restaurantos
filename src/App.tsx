@@ -30,6 +30,10 @@ import GuestOrders from "@/pages/guest/GuestOrders";
 import GuestBill from "@/pages/guest/GuestBill";
 import GuestBook from "@/pages/guest/GuestBook";
 
+import GamesHubPage from "@/features/table-games/pages/GamesHubPage";
+import GameFlowPage from "@/features/table-games/pages/GameFlowPage";
+import JoinRoomPage from "@/features/table-games/pages/JoinRoomPage";
+
 export default function App() {
   return (
     <Routes>
@@ -68,6 +72,9 @@ export default function App() {
       <Route path="/guest/t/:tableCode/item/:itemId" element={<DishCustomize />} />
       <Route path="/guest/t/:tableCode/cart" element={<GuestCart />} />
       <Route path="/guest/t/:tableCode/orders" element={<GuestOrders />} />
+      <Route path="/guest/t/:tableCode/games" element={<GamesHubPage />} />
+      <Route path="/guest/t/:tableCode/games/join" element={<JoinRoomPage />} />
+      <Route path="/guest/t/:tableCode/games/:gameId" element={<GameFlowPage />} />
       <Route path="/guest/t/:tableCode/bill" element={<GuestBill />} />
       <Route path="/guest/book" element={<GuestBook />} />
       <Route path="/guest" element={<Navigate to="/guest/book" replace />} />

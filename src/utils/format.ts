@@ -76,27 +76,27 @@ export const STATUS_CHIP_CLASS: Record<TableStatus, string> = {
   PAYMENT_PENDING: "chip-purple",
   NEEDS_CLEANING: "chip-amber",
   RESERVED: "chip-orange",
-  OUT_OF_SERVICE: "chip bg-gray-100 text-gray-500",
+  OUT_OF_SERVICE: "chip-neutral",
 };
 
 export const STATUS_DOT: Record<TableStatus, string> = {
-  FREE: "bg-green-600",
-  BROWSING: "bg-blue-600",
-  OCCUPIED: "bg-red-500",
-  PAYMENT_PENDING: "bg-purple-600",
+  FREE: "bg-mint-500",
+  BROWSING: "bg-blue-500",
+  OCCUPIED: "bg-coral-500",
+  PAYMENT_PENDING: "bg-violet-500",
   NEEDS_CLEANING: "bg-amber-500",
-  RESERVED: "bg-orange-500",
-  OUT_OF_SERVICE: "bg-gray-400",
+  RESERVED: "bg-brand-500",
+  OUT_OF_SERVICE: "bg-ink-300",
 };
 
 export const STATUS_TILE: Record<TableStatus, string> = {
-  FREE: "bg-brand-50 border-brand-100",
-  BROWSING: "bg-blue-50 border-blue-100",
-  OCCUPIED: "bg-red-50 border-red-100",
-  PAYMENT_PENDING: "bg-purple-50 border-purple-100",
-  NEEDS_CLEANING: "bg-amber-50 border-amber-100",
-  RESERVED: "bg-orange-50 border-orange-100",
-  OUT_OF_SERVICE: "bg-gray-50 border-gray-200",
+  FREE: "bg-mint-50/70 border-mint-100 hover:border-mint-500/40",
+  BROWSING: "bg-blue-50/70 border-blue-100 hover:border-blue-400/40",
+  OCCUPIED: "bg-coral-50/70 border-coral-100 hover:border-coral-400/40",
+  PAYMENT_PENDING: "bg-violet-50/70 border-violet-100 hover:border-violet-400/40",
+  NEEDS_CLEANING: "bg-amber-50/70 border-amber-100 hover:border-amber-400/40",
+  RESERVED: "bg-brand-50 border-brand-100 hover:border-brand-400/40",
+  OUT_OF_SERVICE: "bg-cream-100 border-line",
 };
 
 export const ORDER_LABEL: Record<OrderStatus, string> = {

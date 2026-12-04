@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX, ChevronDown } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Volume2, VolumeX, ChevronDown, ChefHat, ArrowLeft, Flame, BellRing, Clock3, Check } from "lucide-react";
 import { PageHeader, EmptyState } from "@/components/common/ui";
 import { useStore } from "@/store/useStore";
 import { timeAgo } from "@/utils/format";
@@ -11,25 +12,47 @@ const COLUMNS: Array<{
   sub: string;
   btn: string;
   btnCls: string;
+  accent: string;
   strip: (o: CustomerOrder) => string;
   stripCls: string;
   next: OrderStatus;
+  icon: React.ReactNode;
 }> = [
   {
-    key: "NEW", title: "New orders", sub: "Accept to start cooking",
-    btn: "Accept order", btnCls: "bg-blue-700 hover:bg-blue-800", next: "PREPARING",
-    strip: (o) => `Received ${timeAgo(o.receivedAt)}`, stripCls: "bg-blue-50 text-blue-700",
+    key: "NEW",
+    title: "New orders",
+    sub: "Accept to start cooking",
+    btn: "Accept order",
+    btnCls: "bg-blue-600 hover:bg-blue-700",
+    accent: "bg-blue-500",
+    strip: (o) => `Received ${timeAgo(o.receivedAt)}`,
+    stripCls: "bg-blue-50 text-blue-700",
+    next: "PREPARING",
+    icon: <BellRing className="h-4 w-4" />,
   },
   {
-    key: "PREPARING", title: "Preparing", sub: "Cooking is in progress",
-    btn: "Mark ready", btnCls: "bg-orange-600 hover:bg-orange-700", next: "READY",
+    key: "PREPARING",
+    title: "Preparing",
+    sub: "Cooking in progress",
+    btn: "Mark ready",
+    btnCls: "bg-brand-600 hover:bg-brand-700",
+    accent: "bg-brand-500",
     strip: (o) => `Started ${o.startedAt ? timeAgo(o.startedAt) : "just now"} · Est. ${o.estMinutes} min`,
     stripCls: "bg-amber-50 text-amber-700",
+    next: "READY",
+    icon: <Flame className="h-4 w-4" />,
   },
   {
-    key: "READY", title: "Ready to serve", sub: "Waiting for the waiter",
-    btn: "Mark served", btnCls: "bg-brand-700 hover:bg-brand-800", next: "SERVED",
-    strip: (o) => `Ready ${o.readyAt ? timeAgo(o.readyAt) : "just now"}`, stripCls: "bg-brand-50 text-brand-800",
+    key: "READY",
+    title: "Ready to serve",
+    sub: "Waiting for the waiter",
+    btn: "Mark served",
+    btnCls: "bg-mint-700 hover:bg-mint-500",
+    accent: "bg-mint-500",
+    strip: (o) => `Ready ${o.readyAt ? timeAgo(o.readyAt) : "just now"}`,
+    stripCls: "bg-mint-50 text-mint-700",
+    next: "SERVED",
+    icon: <Check className="h-4 w-4" />,
   },
 ];
 
@@ -39,12 +62,15 @@ function beep() {
     const ctx = new Ctx();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.connect(gain); gain.connect(ctx.destination);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
     osc.frequency.value = 880;
     gain.gain.setValueAtTime(0.08, ctx.currentTime);
     osc.start();
     osc.stop(ctx.currentTime + 0.25);
-  } catch { /* audio unavailable */ }
+  } catch {
+    /* audio unavailable */
+  }
 }
 
 export default function KitchenOrders() {
@@ -66,133 +92,158 @@ export default function KitchenOrders() {
     .sort((a, b) => a.receivedAt - b.receivedAt);
   const counts = s.kitchenCounts();
   const tableOptions = Array.from(new Set(s.orders.map((o) => o.tableId)));
+  const activeTotal = counts.newCount + counts.preparing + counts.ready;
 
   return (
-    <div className="flex min-h-screen bg-surface">
-      {/* lightweight sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-[220px] shrink-0 flex-col justify-between border-r border-gray-100 bg-white px-5 py-6 lg:flex">
-        <div>
+    <div className="min-h-screen bg-surface">
+      <header className="sticky top-0 z-30 border-b border-line/70 bg-surface/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 md:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-600 text-lg font-bold text-white">K</div>
-            <div>
-              <div className="text-lg font-extrabold">Kitchen</div>
-              <div className="text-[10px] font-semibold text-ink-500">ORDER QUEUE</div>
+            <div className="gradient-ink flex h-10 w-10 items-center justify-center rounded-2xl text-white">
+              <ChefHat className="h-[18px] w-[18px]" />
+            </div>
+            <div className="leading-tight">
+              <div className="text-[15px] font-extrabold tracking-[-0.01em]">Kitchen display</div>
+              <div className="text-[9px] font-extrabold uppercase tracking-[0.18em] text-ink-400">The Garden Table</div>
             </div>
           </div>
-          <nav className="mt-6 flex flex-col gap-1">
-            <a className="rounded-xl bg-orange-50 px-4 py-3 text-sm font-semibold text-orange-700">Orders</a>
-            <a href="/owner/dashboard" className="rounded-xl px-4 py-3 text-sm font-semibold text-ink-700 hover:bg-gray-50">← Owner overview</a>
-            <a href="/demo" className="rounded-xl px-4 py-3 text-sm font-semibold text-ink-700 hover:bg-gray-50">Switch role</a>
-          </nav>
+          <div className="flex items-center gap-2">
+            <Link to="/owner/dashboard" className="btn-ghost btn-sm hidden sm:inline-flex">
+              <ArrowLeft className="h-3.5 w-3.5" /> Owner overview
+            </Link>
+            <Link to="/demo" className="btn-outline btn-sm">Switch role</Link>
+          </div>
         </div>
-        <div className="text-sm text-ink-500">Help & support</div>
-      </aside>
+      </header>
 
-      <main className="min-w-0 flex-1 px-4 py-6 md:px-8">
+      <main className="mx-auto w-full max-w-[1440px] px-4 py-6 md:px-6 lg:px-8">
         <PageHeader
+          eyebrow="Live queue"
           title="Kitchen orders"
           subtitle="Know what to cook next and what is ready to serve."
           action={
-            <div className="flex items-center gap-3">
-              <button className="btn-outline" onClick={() => { setSoundLocal(!sound); s.toggleSound(); }}>
-                {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />} Sound {sound ? "on" : "off"}
+            <>
+              <button
+                className="btn-outline"
+                onClick={() => {
+                  setSoundLocal(!sound);
+                  s.toggleSound();
+                }}
+                aria-pressed={sound}
+              >
+                {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                Sound {sound ? "on" : "off"}
               </button>
               <div className="relative">
-                <select className="input w-auto appearance-none py-2.5 pr-10" value={filter} onChange={(e) => setFilter(e.target.value)}>
-                  <option value="all">All orders</option>
-                  {tableOptions.map((t) => <option key={t} value={t}>Table {t}</option>)}
+                <select
+                  className="input w-auto appearance-none py-2.5 pr-10"
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                  aria-label="Filter by table"
+                >
+                  <option value="all">All tables</option>
+                  {tableOptions.map((t) => (
+                    <option key={t} value={t}>Table {t}</option>
+                  ))}
                 </select>
                 <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
               </div>
-            </div>
+            </>
           }
         />
 
         {/* counters */}
-        <div className="mt-6 grid max-w-3xl gap-4 sm:grid-cols-3">
-          <Counter value={counts.newCount} label="New orders" bg="bg-blue-100" text="text-blue-700" />
-          <Counter value={counts.preparing} label="Being prepared" bg="bg-amber-100" text="text-amber-600" />
-          <Counter value={counts.ready} label="Ready to serve" bg="bg-brand-100" text="text-brand-800" />
+        <div className="mt-6 grid gap-3 sm:grid-cols-3 lg:max-w-3xl">
+          <Counter value={counts.newCount} label="New orders" dot="bg-blue-500" />
+          <Counter value={counts.preparing} label="Being prepared" dot="bg-brand-500" />
+          <Counter value={counts.ready} label="Ready to serve" dot="bg-mint-500" />
         </div>
 
-        {/* board */}
         {orders.length === 0 ? (
-          <div className="mt-6"><EmptyState icon="🍳" title="The queue is clear" note="New guest orders appear here automatically." /></div>
+          <div className="mt-6">
+            <EmptyState icon={<Clock3 className="h-5 w-5" />} title="The queue is clear" note="New guest orders appear here automatically." />
+          </div>
         ) : (
           <div className="mt-6 grid gap-5 lg:grid-cols-3">
             {COLUMNS.map((col) => {
               const colOrders = orders.filter((o) => o.status === col.key);
               return (
-                <div key={col.key} className="card p-5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <span className={`h-8 w-1.5 rounded-full ${col.key === "NEW" ? "bg-blue-700" : col.key === "PREPARING" ? "bg-orange-600" : "bg-brand-700"}`} />
+                <section key={col.key} className="card overflow-hidden">
+                  <div className="flex items-center justify-between gap-3 border-b border-line/70 px-5 py-4">
+                    <div className="flex items-center gap-2.5">
+                      <span className={`flex h-7 w-7 items-center justify-center rounded-xl text-white ${col.accent}`}>
+                        {col.icon}
+                      </span>
                       <div>
-                        <h2 className="text-lg font-extrabold">{col.title}</h2>
-                        <p className="text-xs text-ink-500">{col.sub}</p>
+                        <h2 className="text-sm font-extrabold">{col.title}</h2>
+                        <p className="text-[11px] text-ink-500">{col.sub}</p>
                       </div>
                     </div>
-                    <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-bold">{colOrders.length} orders</span>
+                    <span className="rounded-full bg-cream-100 px-2.5 py-1 text-[11px] font-extrabold text-ink-600">
+                      {colOrders.length}
+                    </span>
                   </div>
 
-                  <div className="mt-4 flex flex-col gap-4">
+                  <div className="flex flex-col gap-3 bg-cream-50/60 p-4">
                     {colOrders.map((o) => (
-                      <div key={o.id} className="rounded-2xl border border-gray-100 bg-white p-4 shadow-card">
-                        <div className="flex items-center justify-between">
-                          <div className="text-lg font-extrabold">#{o.id}</div>
-                          <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-bold">{o.tableId}</span>
+                      <article key={o.id} className="rounded-2xl border border-line/80 bg-white p-4 shadow-card">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="num text-lg leading-none">#{o.id}</div>
+                            <div className="mt-1 text-[11px] font-semibold text-ink-500">
+                              Table {o.tableId} · {o.waiterName}
+                            </div>
+                          </div>
+                          <span className="rounded-xl bg-cream-100 px-2.5 py-1 text-[11px] font-extrabold">{o.tableId}</span>
                         </div>
-                        <div className="mt-1 text-sm text-ink-500">Table {o.tableId} · {o.waiterName}</div>
-                        <div className="mt-3 divide-y divide-gray-50">
+
+                        <div className="mt-3 divide-y divide-line/60">
                           {o.items.map((i) => (
                             <div key={i.id} className="py-1.5 text-sm">
-                              <div className="flex justify-between">
-                                <span>{i.qty} × {i.name}</span>
+                              <div className="flex justify-between gap-2">
+                                <span className="min-w-0"><span className="font-bold">{i.qty}×</span> {i.name}</span>
                               </div>
-                              {i.note && <div className="text-xs italic text-amber-700">“{i.note}”</div>}
+                              {i.note && <div className="text-[11px] italic text-amber-700">“{i.note}”</div>}
                             </div>
                           ))}
                         </div>
-                        <div className={`mt-3 rounded-lg px-3 py-2 text-xs font-semibold ${col.stripCls}`}>
-                          {col.strip(o)}
-                        </div>
+
+                        <div className={`mt-3 rounded-xl px-3 py-2 text-[11px] font-bold ${col.stripCls}`}>{col.strip(o)}</div>
                         <button
-                          className={`mt-3 w-full rounded-xl py-2.5 text-sm font-bold text-white transition ${col.btnCls}`}
+                          className={`mt-3 w-full rounded-full py-2.5 text-sm font-bold text-white transition ${col.btnCls}`}
                           onClick={() => s.setOrderStatus(o.id, col.next)}
                         >
                           {col.btn}
                         </button>
-                      </div>
+                      </article>
                     ))}
                     {colOrders.length === 0 && (
-                      <div className="rounded-xl border border-dashed border-gray-200 p-6 text-center text-sm text-ink-400">
+                      <div className="rounded-2xl border border-dashed border-line p-6 text-center text-xs font-semibold text-ink-400">
                         Nothing here right now
                       </div>
                     )}
                   </div>
-                </div>
+                </section>
               );
             })}
           </div>
         )}
 
-        <p className="mt-6 text-sm text-ink-500">
-          Orders update automatically. If an item is unavailable, mark it out of stock so customers cannot order it.
+        <p className="mt-6 text-xs text-ink-500">
+          {activeTotal} active tickets · Orders update automatically. Mark an item out of stock so guests cannot order it.
         </p>
       </main>
     </div>
   );
 }
 
-function Counter({ value, label, bg, text }: { value: number; label: string; bg: string; text: string }) {
+function Counter({ value, label, dot }: { value: number; label: string; dot: string }) {
   return (
-    <div className="card flex items-center gap-4 p-5">
-      <div className={`flex h-11 w-11 items-center justify-center rounded-full ${bg} text-sm font-extrabold ${text}`}>
-        {value}
-      </div>
+    <div className="card flex items-center gap-3 p-4">
+      <span className={`h-9 w-1.5 rounded-full ${dot}`} />
       <div>
-        <div className={`text-2xl font-extrabold ${text}`}>{value}</div>
-        <div className="text-sm text-ink-500">{label}</div>
+        <div className="num text-2xl leading-none">{value}</div>
+        <div className="mt-1 text-[11px] font-semibold text-ink-500">{label}</div>
       </div>
     </div>
   );
